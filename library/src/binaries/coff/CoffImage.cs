@@ -8,7 +8,7 @@ namespace CeetemSoft.UcBuild.Binaries;
 /// <summary>
 /// Provides basic access to various elements within a ti coff image
 /// </summary>
-public sealed class CoffImage
+public class CoffImage
 {
 	private const short Magic            = 0x108;
 	private const int   NameEntrySize    = 8;
@@ -174,17 +174,6 @@ public sealed class CoffImage
 
 		return binary;
 	}
-
-	/// <summary>
-	/// Creates a new image from the data within a file
-	/// </summary>
-	/// <param name="filepath">
-	/// The path of the file to read
-	/// </param>
-	/// <returns>
-	/// The loaded image
-	/// </returns>
-	public static CoffImage FromFile(string filepath) => new(File.ReadAllBytes(filepath));
 
 	private void LoadHeader()
 	{
