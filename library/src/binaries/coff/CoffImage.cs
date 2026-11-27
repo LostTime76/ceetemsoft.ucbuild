@@ -78,57 +78,12 @@ public class CoffImage
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// Thrown if <paramref name="size"/> is negative
 	/// </exception>
-	public BinaryImage ToBinary(int address, int size, byte fill = 0xA5, bool swapWords = false)
-		=> ToBinary(address, size, data => new BinaryImage(data), fill, swapWords);
-
-	/// <summary>
-	/// Converts the coff image to a flat binary
-	/// </summary>
-	/// <typeparam name="T">
-	/// The type of the binary image to create
-	/// </typeparam>
-	/// <param name="address">
-	/// The starting address of the data within the image
-	/// </param>
-	/// <param name="size">
-	/// The number of bytes of data to include within the output
-	/// </param>
-	/// <param name="Create">
-	/// A callback used to create the binary image
-	/// </param>
-	/// <param name="fill">
-	/// The value to initialize each byte of the data with
-	/// </param>
-	/// <param name="swapWords">
-	/// True to swap each word of the data for 16 bit targets, otherwise false
-	/// </param>
-	/// <returns>
-	/// The converted binary image
-	/// </returns>
-	/// <exception cref="ArgumentOutOfRangeException">
-	/// Thrown if <paramref name="size"/> is negative
-	/// </exception>
-	/// <exception cref="ArgumentNullException">
-	/// Thrown if <paramref name="Create"/> is null
-	/// </exception>
-	/// <exception cref="ArgumentNullException">
-	/// Thrown if the object returned by <paramref name="Create"/> is null
-	/// </exception>
-	public T ToBinary<T>(int address, int size, Func<byte[], T> Create,
-		 byte fill = 0xA5, bool swapWords = false) where T: BinaryImage
+	public byte[] ToBinary(int address, int size, byte fill = 0xA5, bool swapWords = false)
 	{
 		ArgumentOutOfRangeException.ThrowIfLessThan(size, 0, nameof(size));
-		ArgumentNullException.ThrowIfNull(Create, nameof(Create));
 
-		int end    = address + size;
-		var data   = new byte[size];
-		var binary = Create(data);
-
-		// Make sure a binary created by the user function is valid
-		if (binary == null)
-		{
-			ThrowNullUserBinary();
-		}
+		int end  = address + size;
+		var data = new byte[size];
 
 		Array.Fill(data, fill);
 
@@ -159,9 +114,6 @@ public class CoffImage
 
 			// Copy the section data to the output
 			_data.AsSpan(section.DataOffset, dsize).CopyTo(data.AsSpan(oaddr, dsize));
-
-			// Add the section to the binary
-			binary.Sections.Add(section.Name, oaddr, dsize);
 		}
 
 		if (swapWords && (CharSize == sizeof(short)))
@@ -172,7 +124,7 @@ public class CoffImage
 			}
 		}
 
-		return binary;
+		return data;
 	}
 
 	private void LoadHeader()
@@ -426,12 +378,6 @@ public class CoffImage
 	private static void ThrowInvalidSymbolSection(string name)
 	{
 		throw new BadImageFormatException($"Invalid section for external symbol '{name}'");
-	}
-
-	[DoesNotReturn]
-	private static void ThrowNullUserBinary()
-	{
-		throw new ArgumentNullException("The user created binary cannot be null.");
 	}
 
 	/// <summary>
